@@ -1,0 +1,82 @@
+platform :osx, '10.15'
+require 'shellwords'
+
+# CocoaPods analytics sends network stats synchronously affecting flutter build latency.
+ENV['COCOAPODS_DISABLE_STATS'] = 'true'
+
+project 'Runner', {
+  'Debug' => :debug,
+  'Profile' => :release,
+  'Release' => :release,
+}
+
+def flutter_root
+  generated_xcode_build_settings_path = File.expand_path(File.join('..', 'Flutter', 'ephemeral', 'Flutter-Generated.xcconfig'), __FILE__)
+  unless File.exist?(generated_xcode_build_settings_path)
+    raise "#{generated_xcode_build_settings_path} must exist. If you're running pod install manually, make sure \"flutter pub get\" is executed first"
+  end
+
+  File.foreach(generated_xcode_build_settings_path) do |line|
+    matches = line.match(/FLUTTER_ROOT\=(.*)/)
+    return matches[1].strip if matches
+  end
+  raise "FLUTTER_ROOT not found in #{generated_xcode_build_settings_path}. Try deleting Flutter-Generated.xcconfig, then run \"flutter pub get\""
+end
+
+require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root)
+
+flutter_macos_podfile_setup
+
+target 'Runner' do
+  use_frameworks!
+
+  flutter_install_all_macos_pods File.dirname(File.realpath(__FILE__))
+  target 'RunnerTests' do
+    inherit! :search_paths
+  end
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    flutter_additional_macos_build_settings(target)
+
+    target.build_configurations.each do |config|
+      # Keep Pods minimum deployment target compatible with current Xcode.
+      config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '10.13'
+
+      # Keep third-party CocoaPods warnings from polluting app build output.
+      # We still keep warnings enabled for the app target (Runner).
+      config.build_settings['WARNING_CFLAGS'] = '$(inherited) -w'
+      config.build_settings['CLANG_WARN_NULLABILITY_COMPLETENESS'] = 'NO'
+      config.build_settings['GCC_WARN_64_TO_32_BIT_CONVERSION'] = 'NO'
+      config.build_settings['OTHER_SWIFT_FLAGS'] = '$(inherited) -suppress-warnings'
+
+      # Hide duplicate standard library link warnings from transitive Pod links.
+      ldflags_value = config.build_settings['OTHER_LDFLAGS']
+      ldflags =
+        case ldflags_value
+        when Array
+          ldflags_value.flat_map { |entry| Shellwords.shellsplit(entry.to_s) }
+        when String
+          Shellwords.shellsplit(ldflags_value)
+        else
+          ['$(inherited)']
+        end
+      unless ldflags.include?('-Wl,-no_warn_duplicate_libraries')
+        ldflags << '-Wl,-no_warn_duplicate_libraries'
+      end
+      config.build_settings['OTHER_LDFLAGS'] = ldflags.join(' ')
+    end
+  end
+
+  # Xcode 16/clang can treat "-GCC_WARN_INHIBIT_ALL_WARNINGS" as "-G" and fail.
+  installer.pods_project.objects.each do |object|
+    next unless object.respond_to?(:settings)
+    next unless object.settings && object.settings['COMPILER_FLAGS']
+
+    flags = Shellwords.shellsplit(object.settings['COMPILER_FLAGS'])
+    next unless flags.delete('-GCC_WARN_INHIBIT_ALL_WARNINGS')
+
+    object.settings['COMPILER_FLAGS'] = flags.join(' ')
+  end
+end

@@ -1,0 +1,10 @@
+services:
+  pocketbase:
+    # 使用目前社区维护最好、支持多架构（完美支持你的 Mac mini M4 的 ARM64）的镜像
+    image: ghcr.io/muchobien/pocketbase:latest
+    container_name: pocketbase
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./pb_data:/pb_data
+    restart: unless-stopped

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "448465055025",
+    "project_id": "bishe123-e06df",
+    "storage_bucket": "bishe123-e06df.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:448465055025:android:f578e53c7e214c1bef9410",
+        "android_client_info": {
+          "package_name": "com.example.bishe"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBPXryuiXYlNsN95BWV7UUK6MdWlgIELQo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,3 @@
+#include "../../Flutter/Flutter-Debug.xcconfig"
+#include "Warnings.xcconfig"
+OTHER_LDFLAGS = $(inherited) -Wl,-no_warn_duplicate_libraries
